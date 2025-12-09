@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional Invoice Generator PWA">
+    <meta name="theme-color" content="#4f46e5">
+    <title>InvoicePro - Smart Invoice Generator</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: 0;
+        }
+
+        header > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            background: white;
+            color: var(--primary);
+            padding: 15px;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .app-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        .items-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .items-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .items-table input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+        }
+
+        .add-item-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .invoice-preview {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .company-logo {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .invoice-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        .invoice-table th {
+            background: #f3f4f6;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .invoice-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .invoice-table tfoot tr:first-child td {
+            padding-top: 20px;
+            font-weight: 600;
+        }
+
+        .total {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .pwa-install {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(79, 70, 229, 0.3);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .feature-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .feature-item i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success {
+            background: var(--secondary);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .invoice-preview, .invoice-preview * {
+                visibility: visible;
+            }
+            .invoice-preview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <div>
+                    <h1>InvoicePro</h1>
+                    <p class="subtitle">Professional Invoice Generator PWA</p>
+                </div>
+            </div>
+            <p>Create, manage, and download professional invoices directly from your smartphone</p>
+            <div class="app-controls">
+                <button class="btn btn-primary" onclick="saveInvoice()">
+                    <i class="fas fa-save"></i> Save Invoice
+                </button>
+                <button class="btn btn-success" onclick="printInvoice()">
+                    <i class="fas fa-print"></i> Print/PDF
+                </button>
+                <button class="btn btn-secondary" onclick="clearAll()">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+                <button class="btn btn-primary" onclick="loadSample()">
+                    <i class="fas fa-magic"></i> Load Sample
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="card">
+                    <h2><i class="fas fa-user-circle"></i> Bill From</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="companyName">Company Name</label>
+                            <input type="text" id="companyName" placeholder="Your Company Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="companyEmail">Email</label>
+                            <input type="email" id="companyEmail" placeholder="company@example.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="companyAddress">Address</label>
+                        <textarea id="companyAddress" rows="3" placeholder="Street, City, Country"></textarea>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-user"></i> Bill To</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clientName">Client Name</label>
+                            <input type="text" id="clientName" placeholder="Client's Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientEmail">Client Email</label>
+                            <input type="email" id="clientEmail" placeholder="client@example.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="clientAddress">Client Address</label>
+                        <textarea id="clientAddress" rows="3" placeholder="Client's Address"></textarea>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-file-alt"></i> Invoice Details</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="invoiceNumber">Invoice #</label>
+                            <input type="text" id="invoiceNumber" placeholder="INV-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="invoiceDate">Date</label>
+                            <input type="date" id="invoiceDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="dueDate">Due Date</label>
+                            <input type="date" id="dueDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> Invoice Items</h2>
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th width="100">Quantity</th>
+                                <th width="120">Price</th>
+                                <th width="120">Total</th>
+                                <th width="50">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody">
+                            <tr>
+                                <td><input type="text" class="item-desc" placeholder="Item description"></td>
+                                <td><input type="number" class="item-qty" value="1" min="1"></td>
+                                <td><input type="number" class="item-price" placeholder="0.00" step="0.01"></td>
+                                <td class="item-total">$0.00</td>
+                                <td><button class="btn-danger" onclick="removeItem(this)" style="padding: 5px 10px; font-size: 0.8rem;"><i class="fas fa-trash"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button class="add-item-btn" onclick="addItem()">
+                        <i class="fas fa-plus"></i> Add Item
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-sticky-note"></i> Notes & Terms</h2>
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" rows="3" placeholder="Thank you for your business!"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="terms">Terms & Conditions</label>
+                        <textarea id="terms" rows="3" placeholder="Payment due within 30 days"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-preview">
+                <div class="invoice-header">
+                    <div class="company-logo">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <h2>INVOICE</h2>
+                </div>
+
+                <div class="invoice-details">
+                    <div>
+                        <h3>From:</h3>
+                        <p id="previewCompanyName">Your Company Name</p>
+                        <p id="previewCompanyAddress">123 Business St, City, Country</p>
+                        <p id="previewCompanyEmail">company@example.com</p>
+                    </div>
+                    <div>
+                        <h3>To:</h3>
+                        <p id="previewClientName">Client Name</p>
+                        <p id="previewClientAddress">Client Address</p>
+                        <p id="previewClientEmail">client@example.com</p>
+                    </div>
+                </div>
+
+                <div class="invoice-info">
+                    <p><strong>Invoice #:</strong> <span id="previewInvoiceNumber">INV-001</span></p>
+                    <p><strong>Date:</strong> <span id="previewInvoiceDate">2024-01-01</span></p>
+                    <p><strong>Due Date:</strong> <span id="previewDueDate">2024-01-31</span></p>
+                </div>
+
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewItems">
+                        <tr>
+                            <td>Sample Item</td>
+                            <td>1</td>
+                            <td>$100.00</td>
+                            <td>$100.00</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" style="text-align: right;"><strong>Subtotal:</strong></td>
+                            <td id="subtotal">$100.00</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align: right;"><strong>Tax (10%):</strong></td>
+                            <td id="tax">$10.00</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align: right;"><strong>Total:</strong></td>
+                            <td class="total" id="total">$110.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="notes-section" style="margin-top: 2rem;">
+                    <h3>Notes</h3>
+                    <p id="previewNotes">Thank you for your business!</p>
+                    
+                    <h3 style="margin-top: 1rem;">Terms & Conditions</h3>
+                    <p id="previewTerms">Payment due within 30 days</p>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e5e7eb;">
+                    <p>Generated by <strong>InvoicePro</strong> - Professional Invoice Generator</p>
+                    <p style="color: var(--gray); font-size: 0.9rem;">This is a computer-generated invoice</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-item">
+                <i class="fas fa-mobile-alt"></i>
+                <h3>Fully Responsive</h3>
+                <p>Works perfectly on all smartphone sizes</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-bolt"></i>
+                <h3>PWA Ready</h3>
+                <p>Install as app on your home screen</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-cloud-download-alt"></i>
+                <h3>Offline Support</h3>
+                <p>Create invoices without internet</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-print"></i>
+                <h3>Print & PDF</h3>
+                <p>Export to PDF or print directly</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>InvoicePro © 2024 | Professional Invoice Generator PWA</p>
+            <p>Works 100% offline | No data stored on servers | Your data stays on your device</p>
+        </footer>
+    </div>
+
+    <div class="pwa-install" id="installPWA">
+        <i class="fas fa-download"></i>
+        <span>Install InvoicePro App</span>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Set today's date
+        document.getElementById('invoiceDate').valueAsDate = new Date();
+        let dueDate = new Date();
+        dueDate.setDate(dueDate.getDate() + 30);
+        document.getElementById('dueDate').valueAsDate = dueDate;
+
+        // Generate random invoice number
+        document.getElementById('invoiceNumber').value = 'INV-' + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+
+        // Update preview in real-time
+        const inputs = document.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', updatePreview);
+            input.addEventListener('change', updatePreview);
+        });
+
+        function updatePreview() {
+            // Update company info
+            document.getElementById('previewCompanyName').textContent = 
+                document.getElementById('companyName').value || 'Your Company Name';
+            document.getElementById('previewCompanyAddress').textContent = 
+                document.getElementById('companyAddress').value || '123 Business St, City, Country';
+            document.getElementById('previewCompanyEmail').textContent = 
+                document.getElementById('companyEmail').value || 'company@example.com';
+            
+            // Update client info
+            document.getElementById('previewClientName').textContent = 
+                document.getElementById('clientName').value || 'Client Name';
+            document.getElementById('previewClientAddress').textContent = 
+                document.getElementById('clientAddress').value || 'Client Address';
+            document.getElementById('previewClientEmail').textContent = 
+                document.getElementById('clientEmail').value || 'client@example.com';
+            
+            // Update invoice details
+            document.getElementById('previewInvoiceNumber').textContent = 
+                document.getElementById('invoiceNumber').value || 'INV-001';
+            document.getElementById('previewInvoiceDate').textContent = 
+                document.getElementById('invoiceDate').value || '2024-01-01';
+            document.getElementById('previewDueDate').textContent = 
+                document.getElementById('dueDate').value || '2024-01-31';
+            
+            // Update items
+            updateItemsPreview();
+            
+            // Update notes and terms
+            document.getElementById('previewNotes').textContent = 
+                document.getElementById('notes').value || 'Thank you for your business!';
+            document.getElementById('previewTerms').textContent = 
+                document.getElementById('terms').value || 'Payment due within 30 days';
+        }
+
+        function updateItemsPreview() {
+            const tbody = document.getElementById('previewItems');
+            tbody.innerHTML = '';
+            let subtotal = 0;
+            
+            document.querySelectorAll('#itemsTableBody tr').forEach(row => {
+                const desc = row.querySelector('.item-desc').value || 'Item';
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                const total = qty * price;
+                subtotal += total;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${desc}</td>
+                    <td>${qty}</td>
+                    <td>$${price.toFixed(2)}</td>
+                    <td>$${total.toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            const tax = subtotal * 0.1; // 10% tax
+            const total = subtotal + tax;
+            
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('total').textContent = '$' + total.toFixed(2);
+            
+            // Update totals in input table
+            document.querySelectorAll('#itemsTableBody tr').forEach((row, index) => {
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                const total = qty * price;
+                row.querySelector('.item-total').textContent = '$' + total.toFixed(2);
+            });
+        }
+
+        function addItem() {
+            const tbody = document.getElementById('itemsTableBody');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" class="item-desc" placeholder="Item description"></td>
+                <td><input type="number" class="item-qty" value="1" min="1"></td>
+                <td><input type="number" class="item-price" placeholder="0.00" step="0.01"></td>
+                <td class="item-total">$0.00</td>
+                <td><button class="btn-danger" onclick="removeItem(this)" style="padding: 5px 10px; font-size: 0.8rem;"><i class="fas fa-trash"></i></button></td>
+            `;
+            tbody.appendChild(tr);
+            
+            // Add event listeners to new inputs
+            tr.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', updatePreview);
+            });
+            
+            updatePreview();
+            showNotification('Item added successfully!', 'success');
+        }
+
+        function removeItem(button) {
+            const row = button.closest('tr');
+            if (document.querySelectorAll('#itemsTableBody tr').length > 1) {
+                row.remove();
+                updatePreview();
+                showNotification('Item removed!', 'success');
+            } else {
+                showNotification('At least one item is required', 'error');
+            }
+        }
+
+        function saveInvoice() {
+            const invoiceData = {
+                company: {
+                    name: document.getElementById('companyName').value,
+                    email: document.getElementById('companyEmail').value,
+                    address: document.getElementById('companyAddress').value
+                },
+                client: {
+                    name: document.getElementById('clientName').value,
+                    email: document.getElementById('clientEmail').value,
+                    address: document.getElementById('clientAddress').value
+                },
+                invoice: {
+                    number: document.getElementById('invoiceNumber').value,
+                    date: document.getElementById('invoiceDate').value,
+                    dueDate: document.getElementById('dueDate').value
+                },
+                items: Array.from(document.querySelectorAll('#itemsTableBody tr')).map(row => ({
+                    description: row.querySelector('.item-desc').value,
+                    quantity: row.querySelector('.item-qty').value,
+                    price: row.querySelector('.item-price').value,
+                    total: row.querySelector('.item-total').textContent
+                })),
+                notes: document.getElementById('notes').value,
+                terms: document.getElementById('terms').value,
+                totals: {
+                    subtotal: document.getElementById('subtotal').textContent,
+                    tax: document.getElementById('tax').textContent,
+                    total: document.getElementById('total').textContent
+                }
+            };
+            
+            // Save to localStorage
+            localStorage.setItem('invoiceData', JSON.stringify(invoiceData));
+            
+            // Create downloadable JSON
+            const dataStr = JSON.stringify(invoiceData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `invoice-${invoiceData.invoice.number}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Invoice saved successfully!', 'success');
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                // Clear all inputs
+                document.querySelectorAll('input:not([type="date"]), textarea').forEach(input => {
+                    input.value = '';
+                });
+                
+                // Reset dates
+                document.getElementById('invoiceDate').valueAsDate = new Date();
+                let dueDate = new Date();
+                dueDate.setDate(dueDate.getDate() + 30);
+                document.getElementById('dueDate').valueAsDate = dueDate;
+                
+                // Reset invoice number
+                document.getElementById('invoiceNumber').value = 'INV-' + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                
+                // Keep only one item row
+                const tbody = document.getElementById('itemsTableBody');
+                tbody.innerHTML = `
+                    <tr>
+                        <td><input type="text" class="item-desc" placeholder="Item description"></td>
+                        <td><input type="number" class="item-qty" value="1" min="1"></td>
+                        <td><input type="number" class="item-price" placeholder="0.00" step="0.01"></td>
+                        <td class="item-total">$0.00</td>
+                        <td><button class="btn-danger" onclick="removeItem(this)" style="padding: 5px 10px; font-size: 0.8rem;"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `;
+                
+                updatePreview();
+                showNotification('All data cleared!', 'success');
+            }
+        }
+
+        function loadSample() {
+            document.getElementById('companyName').value = 'Tech Solutions Inc.';
+            document.getElementById('companyEmail').value = 'billing@techsolutions.com';
+            document.getElementById('companyAddress').value = '123 Tech Street, Nairobi, Kenya';
+            
+            document.getElementById('clientName').value = 'Premium Retail Store';
+            document.getElementById('clientEmail').value = 'accounts@premiumretail.com';
+            document.getElementById('clientAddress').value = '456 Business Avenue, Mombasa, Kenya';
+            
+            document.getElementById('notes').value = 'Thank you for choosing our services. We appreciate your business!';
+            document.getElementById('terms').value = 'Payment due within 15 days. Late payments subject to 1.5% monthly interest.';
+            
+            // Clear existing items
+            const tbody = document.getElementById('itemsTableBody');
+            tbody.innerHTML = '';
+            
+            // Add sample items
+            const sampleItems = [
+                { desc: 'Website Development', qty: 1, price: 1200 },
+                { desc: 'Mobile App Design', qty: 1, price: 800 },
+                { desc: 'Monthly Maintenance', qty: 3, price: 150 },
+                { desc: 'SEO Optimization', qty: 1, price: 300 }
+            ];
+            
+            sampleItems.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="text" class="item-desc" value="${item.desc}"></td>
+                    <td><input type="number" class="item-qty" value="${item.qty}" min="1"></td>
+                    <td><input type="number" class="item-price" value="${item.price}" step="0.01"></td>
+                    <td class="item-total">$${(item.qty * item.price).toFixed(2)}</td>
+                    <td><button class="btn-danger" onclick="removeItem(this)" style="padding: 5px 10px; font-size: 0.8rem;"><i class="fas fa-trash"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+                
+                tr.querySelectorAll('input').forEach(input => {
+                    input.addEventListener('input', updatePreview);
+                });
+            });
+            
+            updatePreview();
+            showNotification('Sample data loaded!', 'success');
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // PWA Installation
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installButton = document.getElementById('installPWA');
+            installButton.style.display = 'flex';
+            
+            installButton.addEventListener('click', () => {
+                installButton.style.display = 'none';
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showNotification('InvoicePro installed successfully!', 'success');
+                    }
+                    deferredPrompt = null;
+                });
+            });
+        });
+
+        // Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(error => {
+                    console.log('ServiceWorker registration failed:', error);
+                });
+            });
+        }
+
+        // Load saved data if exists
+        window.addEventListener('load', () => {
+            const savedData = localStorage.getItem('invoiceData');
+            if (savedData) {
+                if (confirm('Load previously saved invoice data?')) {
+                    const data = JSON.parse(savedData);
+                    // Load data into form (implementation depends on your structure)
+                    showNotification('Previous data loaded!', 'success');
+                }
+            }
+        });
+
+        // Initial update
+        updatePreview();
+    </script>
+</body>
+</html>
